@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Pro: Epic Burst Edition</title>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Space+Grotesk:wght@300;500;700;900&family=Chewy&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+            overflow-y: auto;
+            cursor: default;
+            touch-action: manipulation;
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- FONDO NEÓN / CÓSMICO --- */
+        .bg-cosmic-burst {
+            position: fixed; inset: 0; z-index: -10;
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 40%, #581c87 70%, #831843 100%);
+            background-size: 300% 300%;
+            animation: cosmic-pan 15s ease infinite alternate;
+        }
+        @keyframes cosmic-pan {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* --- PARTÍCULAS FLOTANTES --- */
+        .particles-container {
+            position: fixed; inset: 0; z-index: -9; pointer-events: none;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 50px 160px, rgba(255,255,255,0.8), rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, rgba(255,255,255,0.9), rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 130px 80px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 160px 120px, rgba(255,255,255,0.7), rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 250px 250px;
+            animation: stars-float 60s linear infinite;
+            opacity: 0.6;
+        }
+        @keyframes stars-float {
+            from { transform: translateY(0); }
+            to { transform: translateY(-500px); }
+        }
+
+        /* --- ESFERAS BRILLANTES (ORBS) --- */
+        .glowing-orbs {
+            position: fixed; inset: 0; z-index: -8; pointer-events: none;
+            background: 
+                radial-gradient(circle at 15% 20%, rgba(0, 255, 255, 0.15) 0%, transparent 30%),
+                radial-gradient(circle at 85% 80%, rgba(255, 0, 128, 0.15) 0%, transparent 30%),
+                radial-gradient(circle at 50% 50%, rgba(121, 40, 202, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 70% 30%, rgba(255, 215, 0, 0.1) 0%, transparent 25%);
+            animation: float-orbs 12s ease-in-out infinite alternate;
+            filter: blur(30px);
+        }
+        @keyframes float-orbs {
+            0% { transform: scale(1) translateY(0) translateX(0); opacity: 0.6; }
+            100% { transform: scale(1.2) translateY(-30px) translateX(20px); opacity: 1; }
+        }
+
+        /* --- DESTELLO DE PANTALLA --- */
+        .screen-shine-sweep {
+            position: fixed; top: 0; left: -150%; width: 100%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-30deg);
+            z-index: -5;
+            pointer-events: none;
+            animation: sweep-shine 6s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+        }
+        @keyframes sweep-shine {
+            0% { left: -150%; }
+            20% { left: 150%; }
+            100% { left: 150%; }
+        }
+
+        .font-display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+        .font-fun { font-family: 'Chewy', cursive; letter-spacing: 0.05em; }
+
+        /* --- TARJETAS CRISTAL --- */
+        .card-glass {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(240, 249, 255, 0.90)); 
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.3), inset 0 0 20px rgba(255, 255, 255, 0.5);
+            border-radius: 32px;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            color: #1e293b;
+        }
+        
+        .card-glass::before {
+            content: "";
+            position: absolute; top: 0; left: 0; width: 100%; height: 6px;
+            background: linear-gradient(90deg, #ff0080, #7928ca, #00ffff);
+            border-radius: 32px 32px 0 0;
+        }
+
+        /* --- PANEL DE PREGUNTAS Y FORMULARIO (DARK NEON) --- */
+        .question-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #00ffff;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 255, 255, 0.05);
+            border-radius: 24px;
+            position: relative;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .question-panel.time-up-glitch {
+            border-top-color: #ef4444;
+            box-shadow: 0 25px 50px -12px rgba(239, 68, 68, 0.5), inset 0 0 20px rgba(239, 68, 68, 0.1);
+        }
+
+        /* --- INPUTS ESTILO NEÓN --- */
+        .neon-input {
+            width: 100%; padding: 0.85rem 1.2rem; border-radius: 1rem;
+            background: rgba(15, 23, 42, 0.6); 
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            color: #f8fafc; font-weight: 600; 
+            transition: all 0.3s ease;
+            outline: none; font-family: 'Outfit', sans-serif;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .neon-input:focus {
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0,255,255,0.3), inset 0 2px 4px rgba(0,0,0,0.5);
+            background: rgba(30, 41, 59, 0.9);
+        }
+        .neon-input::placeholder { color: #64748b; font-weight: 500; }
+
+        .btn-option-neon {
+            background: rgba(30, 41, 59, 0.7);
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            border-radius: 16px;
+            color: #f8fafc;
+            font-weight: 700;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+        .btn-option-neon:hover {
+            transform: translateY(-3px) scale(1.02);
+            border-color: #00ffff;
+            background: rgba(30, 41, 59, 0.9);
+            box-shadow: 0 10px 15px -3px rgba(0, 255, 255, 0.2), inset 0 0 15px rgba(0, 255, 255, 0.1);
+        }
+        .btn-option-neon:active { transform: translateY(0) scale(0.98); }
+        
+        .btn-option-neon.correct-epic {
+            background: rgba(34, 197, 94, 0.15) !important;
+            border-color: #22c55e !important;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.4), inset 0 0 20px rgba(34, 197, 94, 0.2) !important;
+            color: #4ade80 !important;
+            animation: epic-correct-burst-neon 0.5s forwards !important;
+            z-index: 50;
+        }
+        @keyframes epic-correct-burst-neon {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); filter: brightness(1.3); }
+            100% { transform: scale(1.02); filter: drop-shadow(0 0 10px rgba(34,197,94,0.5)); }
+        }
+
+        .btn-option-neon.wrong-epic {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            color: #fca5a5 !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4), inset 0 0 10px rgba(239, 68, 68, 0.2) !important;
+            animation: shake-hard 0.4s forwards !important;
+        }
+
+        .btn-option-neon.highlight-epic-reveal {
+            border-color: #22c55e !important;
+            color: #4ade80 !important;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.4) !important;
+            animation: pulse-neon-green 1s infinite alternate !important;
+            z-index: 50;
+        }
+        @keyframes pulse-neon-green {
+            from { box-shadow: 0 0 10px rgba(34, 197, 94, 0.2); }
+            to { box-shadow: 0 0 25px rgba(34, 197, 94, 0.6); border-color: #4ade80; }
+        }
+
+        /* --- TARJETAS DE SELECCIÓN DE TEMA --- */
+        .theme-card-neon {
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 32px;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem 1.5rem;
+            cursor: pointer;
+            overflow: hidden;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+        .theme-card-neon::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 50% 0%, var(--glow-color), transparent 70%);
+            opacity: 0.15; transition: opacity 0.5s ease;
+        }
+        .theme-card-neon:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px -10px var(--glow-shadow);
+            border-color: var(--glow-color);
+        }
+        .theme-card-neon:hover::before { opacity: 0.6; }
+
+        .theme-icon-container {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.4);
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.05);
+            margin-bottom: 1.5rem;
+            transition: all 0.5s ease;
+            border: 2px solid var(--glow-color);
+            position: relative;
+            z-index: 2;
+        }
+        .theme-card-neon:hover .theme-icon-container {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 0 30px var(--glow-shadow), inset 0 0 20px var(--glow-color);
+            background: rgba(0,0,0,0.6);
+        }
+
+        .perspective-1000 { perspective: 1000px; }
+
+        @keyframes dynamic-float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-6px) rotate(1deg); }
+            75% { transform: translateY(4px) rotate(-1deg); }
+        }
+        .anim-dynamic-float { animation: dynamic-float 5s ease-in-out infinite; }
+
+        @keyframes title-breathe {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)); }
+            50% { transform: scale(1.02); filter: drop-shadow(0 15px 25px rgba(255,255,255,0.2)); }
+        }
+        .anim-title-breathe { animation: title-breathe 3s ease-in-out infinite; }
+
+        .text-rainbow {
+            background: linear-gradient(to right, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 300% auto;
+            animation: rainbow-move 4s linear infinite;
+        }
+        @keyframes rainbow-move { to { background-position: 300% center; } }
+
+        .btn-control-fixed {
+            width: 48px; height: 48px;
+            border-radius: 16px;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            color: #cbd5e1;
+            position: relative;
+        }
+        @media (min-width: 768px) { .btn-control-fixed { width: 56px; height: 56px; border-radius: 20px; } }
+        .btn-control-fixed:hover { 
+            border-color: #00ffff; color: #00ffff; 
+            transform: translateY(-4px) rotate(5deg);
+            box-shadow: 0 10px 20px rgba(0, 255, 255, 0.2); 
+            background: rgba(30, 41, 59, 1);
+        }
+
+        .btn-rainbow {
+            background: linear-gradient(90deg, #FF0080 0%, #7928CA 50%, #FF0080 100%);
+            background-size: 200% auto;
+            color: white; border: none; border-radius: 999px;
+            font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+            box-shadow: 0 8px 20px -5px rgba(255, 0, 128, 0.5);
+            transition: all 0.4s; animation: btn-shine 3s linear infinite;
+        }
+        @keyframes btn-shine { to { background-position: 200% center; } }
+        .btn-rainbow:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 15px 35px -5px rgba(255, 0, 128, 0.7); }
+
+        .main-logo-container { margin-bottom: 1rem; animation: heartbeat 3s infinite ease-in-out; }
+        .main-logo-img { max-width: 220px; height: auto; filter: brightness(0) invert(1) drop-shadow(0 0 10px rgba(255,255,255,0.8)); }
+        @media (min-width: 768px) { .main-logo-img { max-width: 320px; } }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(255,255,255,0.6)); }
+            50% { transform: scale(1.05); filter: brightness(0) invert(1) drop-shadow(0 0 15px rgba(255,255,255,0.9)); }
+        }
+
+        @keyframes pop-in {
+            0% { opacity: 0; transform: scale(0.7) rotate(-3deg); }
+            70% { transform: scale(1.02) rotate(1deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        .anim-enter { animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+        @keyframes shake-hard {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-15px) rotate(-3deg); }
+            40% { transform: translateX(15px) rotate(3deg); }
+            60% { transform: translateX(-10px) rotate(-2deg); }
+            80% { transform: translateX(10px) rotate(2deg); }
+        }
+        .anim-shake-hard { animation: shake-hard 0.4s ease-in-out; }
+
+        .wrong-screen-flash {
+            position: fixed; inset: 0; z-index: 8888; pointer-events: none;
+            background: radial-gradient(circle at center, transparent 10%, rgba(255, 0, 0, 0.8) 100%);
+            animation: red-glitch 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: brightness(0.8) contrast(1.5) hue-rotate(-20deg);
+        }
+        @keyframes red-glitch {
+            0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; }
+        }
+
+        .sunburst-win {
+            position: fixed; top: 50%; left: 50%;
+            width: 250vmax; height: 250vmax;
+            background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.1) 0deg 15deg, transparent 15deg 30deg);
+            transform: translate(-50%, -50%);
+            animation: spin-sunburst 25s linear infinite; pointer-events: none; z-index: -5;
+        }
+        @keyframes spin-sunburst { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        .anim-glitch { animation: glitch-skew 0.3s infinite; color: #ef4444 !important; }
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); } 20% { transform: skew(-10deg); } 40% { transform: skew(10deg); } 100% { transform: skew(0deg); }
+        }
+
+        .loading-bar-container {
+            width: 90%; max-width: 320px; height: 16px; background: rgba(15, 23, 42, 0.5); border-radius: 999px;
+            overflow: hidden; border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 4px 10px rgba(0,0,0,0.5); position: relative;
+            backdrop-filter: blur(10px);
+        }
+        .loading-bar-fill {
+            height: 100%; background: linear-gradient(90deg, #00FFFF, #FF0080, #7928CA, #00FFFF);
+            background-size: 200% 100%; width: 0%; animation: btn-shine 1s linear infinite; transition: width 0.1s linear;
+        }
+
+        .animate-pulse-3d { 
+            animation: pulse-3d 2s infinite alternate ease-in-out; 
+            transform-style: preserve-3d;
+        }
+        @keyframes pulse-3d {
+            0% { transform: scale(1) translateY(0) rotate(-5deg); filter: drop-shadow(0 10px 15px rgba(0,255,255,0.4)); }
+            100% { transform: scale(1.1) translateY(-15px) rotate(5deg); filter: drop-shadow(0 20px 25px rgba(255,0,128,0.6)); }
+        }
+        .animate-explode-out { animation: explode-out 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        @keyframes explode-out {
+            0% { transform: scale(1.1); opacity: 1; filter: brightness(1); }
+            100% { transform: scale(4); opacity: 0; filter: brightness(3); }
+        }
+
+        @keyframes countdown-pop {
+            0% { transform: scale(0.2); opacity: 0; }
+            50% { transform: scale(1.6); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 1; }
+        }
+        .anim-countdown-pop { animation: countdown-pop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        .time-up-overlay {
+            position: fixed; inset: 0; background: rgba(239, 68, 68, 0.4); z-index: 100;
+            pointer-events: none; animation: pulse-red 0.5s infinite; backdrop-filter: grayscale(80%) contrast(1.5);
+        }
+        @keyframes pulse-red { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+
+        .confetti-piece {
+            position: absolute; width: 10px; height: 10px; background: #ffd300; top: 0; opacity: 0;
+            border-radius: 4px; box-shadow: 0 0 8px rgba(255,255,255,0.5);
+            animation: confetti-fall 2s linear forwards;
+        }
+        @keyframes confetti-fall {
+            0% { opacity: 1; top: -10px; transform: translateX(0) rotate(0deg); }
+            100% { opacity: 0; top: 100vh; transform: translateX(50px) rotate(720deg); }
+        }
+
+        @keyframes slide-up-fade {
+            0% { opacity: 0; transform: translateY(40px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .anim-slide-up { animation: slide-up-fade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        .correct-screen-flash {
+            position: fixed; inset: 0; z-index: 8888; pointer-events: none;
+            background: radial-gradient(circle at center, transparent 10%, rgba(34, 197, 94, 0.5) 100%);
+            animation: green-glint 0.6s ease-out;
+        }
+        @keyframes green-glint { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const Icons = {
+            Home: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>,
+            Refresh: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" {...props}><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>,
+            Play: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" {...props}><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>,
+            User: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>,
+            Users: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>,
+            TrendingUp: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" {...props}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>,
+            Smartphone: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>,
+            Clock: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>,
+            Volume2: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>,
+            VolumeX: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        };
+
+        // ENLACE A TU APPS SCRIPT (CÁMBIALO CUANDO TENGAS EL TUYO)
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyqVmc40TkonT1P6zo64tDVeHF3xKkbpU-arforqz5FQvstMT35NcZIifZDuZvuHdYk/exec"; 
+
+        const AUDIO_URLS = {
+            bgMusic: "https://image2url.com/r2/default/audio/1774950229923-ef231605-b615-4944-9dc1-d7f2c15d1689.mp3", 
+            correct: "https://cdn.pixabay.com/audio/2022/03/10/audio_c8c8a73467.mp3", 
+            wrong: "https://cdn.pixabay.com/audio/2021/08/04/audio_c6ccf3232f.mp3", 
+            timeUp: "https://cdn.pixabay.com/audio/2021/08/04/audio_c6ccf3232f.mp3", 
+            click: "https://cdn.pixabay.com/audio/2022/03/15/audio_788220a2e2.mp3", 
+            playBtn: "https://cdn.pixabay.com/audio/2022/03/15/audio_8b5d3a95db.mp3", 
+            selectTheme: "https://cdn.pixabay.com/audio/2022/03/15/audio_c820cb2a8b.mp3", 
+            selectPlayers: "https://cdn.pixabay.com/audio/2022/03/15/audio_788220a2e2.mp3", 
+            countdownTick: "https://cdn.pixabay.com/audio/2022/03/15/audio_5cb626ebc8.mp3", 
+            countdownGo: "https://cdn.pixabay.com/audio/2022/03/24/audio_9ec161dc22.mp3", 
+            win: "https://cdn.pixabay.com/audio/2022/03/24/audio_27ed2ba806.mp3", 
+            pop: "https://cdn.pixabay.com/audio/2022/03/15/audio_c820cb2a8b.mp3" 
+        };
+
+        const QUIZ_DATA = {
+            emprendimiento: [
+                { q: "¿Qué es 'Networking'?", opts: ["Construir red de contactos", "Mantenimiento de redes", "Navegar en internet"], a: 0 },
+                { q: "¿Qué es una 'Startup'?", opts: ["Negocio tradicional", "Empresa innovadora", "Una franquicia"], a: 1 },
+                { q: "¿Qué es 'Crowdfunding'?", opts: ["Inversión privada", "Préstamo bancario", "Financiación colectiva"], a: 2 },
+                { q: "¿Qué es un 'Pitch'?", opts: ["Lanzamiento", "Discurso breve de venta", "Un descanso"], a: 1 },
+                { q: "¿Qué es 'Bootstrapping'?", opts: ["Usar capital propio", "Buscar inversores", "Pedir crédito"], a: 0 },
+                { q: "¿Qué es el 'Target'?", opts: ["El precio", "Público objetivo", "La competencia"], a: 1 },
+                { q: "¿Qué es un 'Unicornio'?", opts: ["Startup > $1 Billón", "Un animal", "Empresa quebrada"], a: 0 },
+                { q: "¿Qué es B2B?", opts: ["A consumidor", "Entre empresas", "Venta online"], a: 1 },
+                { q: "¿Qué es B2C?", opts: ["A consumidor final", "Entre empresas", "Al gobierno"], a: 0 },
+                { q: "¿Qué es el 'ROI'?", opts: ["Riesgo Operativo", "Retorno de Inversión", "Registro Online"], a: 1 },
+                { q: "¿Qué significa 'E-commerce'?", opts: ["Comercio electrónico", "Correo rápido", "Economía local"], a: 0 },
+                { q: "¿Qué es el 'Branding'?", opts: ["Construir una marca", "Vender productos", "Hacer logos"], a: 0 },
+                { q: "¿Qué es el punto de equilibrio?", opts: ["Ingresos = Gastos", "Vender todo", "Ganar millones"], a: 0 },
+                { q: "¿Qué hace un CEO?", opts: ["Limpia oficinas", "Director Ejecutivo", "Es un cliente"], a: 1 },
+                { q: "¿Qué es un 'Lead'?", opts: ["Cliente potencial", "Venta cerrada", "Un error"], a: 0 },
+                { q: "¿Qué es el 'Market Share'?", opts: ["Supermercado", "Cuota de mercado", "Venta de acciones"], a: 1 },
+                { q: "¿Qué es un 'Freelancer'?", opts: ["Trabajador independiente", "Empleado fijo", "Pasante"], a: 0 },
+                { q: "¿Qué es el capital semilla?", opts: ["Dinero inicial", "Semillas", "Ahorro para retiro"], a: 0 },
+                { q: "¿Qué es 'Outsourcing'?", opts: ["Vender fuera", "Subcontratar", "Exportar"], a: 1 },
+                { q: "¿Qué es 'Brainstorming'?", opts: ["Lluvia de ideas", "Lavado de cerebro", "Dolor de cabeza"], a: 0 },
+                { q: "¿Qué es un 'Slogan'?", opts: ["Un producto", "Frase publicitaria", "Un color"], a: 1 },
+                { q: "¿Qué es 'Engagement' comercial?", opts: ["Compromiso del cliente", "Casamiento", "Contrato"], a: 0 },
+                { q: "¿Qué es el modelo 'Freemium'?", opts: ["Todo gratis", "Gratis con opción pago", "Solo pago"], a: 1 },
+                { q: "¿Qué es el flujo de caja?", opts: ["Entradas y salidas", "Caja fuerte", "Tarjeta de crédito"], a: 0 },
+                { q: "¿Qué es una 'Franquicia'?", opts: ["Idea única", "Licencia de marca", "Tienda online"], a: 1 },
+                { q: "¿Qué es un 'Commodity'?", opts: ["Materia prima estándar", "Producto de lujo", "Software"], a: 0 },
+                { q: "¿Qué significa 'KPI'?", opts: ["Kilos por Internet", "Indicador de rendimiento", "Kit promocional"], a: 1 },
+                { q: "¿Qué es el 'Core Business'?", opts: ["Corazón del jefe", "Actividad principal", "Vender manzanas"], a: 1 },
+                { q: "¿Qué es 'Fidelizar'?", opts: ["Hacer descuentos", "Lograr clientes leales", "Cambiar de marca"], a: 1 },
+                { q: "¿Qué es el 'Know-how'?", opts: ["Saber cómo hacerlo", "No saber nada", "Conocer gente"], a: 0 },
+                { q: "¿Qué es un 'Stakeholder'?", opts: ["Parte interesada", "Vendedor", "Competidor"], a: 0 },
+                { q: "¿Qué es 'Merchandising'?", opts: ["Mercado gris", "Productos promocionales", "Importación"], a: 1 },
+                { q: "¿Qué es el 'SEO'?", opts: ["Optimizar en buscadores", "Red social", "Venta directa"], a: 0 },
+                { q: "¿Qué es el 'SEM'?", opts: ["Semanario", "Marketing en buscadores", "Seguridad"], a: 1 },
+                { q: "¿Qué es un 'Business Angel'?", opts: ["Inversor privado", "Sacerdote", "Cliente VIP"], a: 0 },
+                { q: "¿Qué es un monopolio?", opts: ["Muchos vendedores", "Un solo vendedor", "Mercado justo"], a: 1 },
+                { q: "¿Qué es la 'Inflación'?", opts: ["Aumento de precios", "Bajada de precios", "Globos"], a: 0 },
+                { q: "¿Qué es 'Retail'?", opts: ["Venta al por menor", "Venta mayorista", "Retención"], a: 0 },
+                { q: "¿Qué es el margen de ganancia?", opts: ["Precio menos Costo", "Precio final", "Impuestos"], a: 0 },
+                { q: "¿Qué es 'B2G'?", opts: ["Venta al gobierno", "Venta a gatos", "Venta a grandes"], a: 0 },
+                { q: "¿Qué es una incubadora?", opts: ["Apoyo a startups", "Para bebés", "Banco"], a: 0 },
+                { q: "¿Qué es 'Co-working'?", opts: ["Trabajar en casa", "Espacio compartido", "Desempleo"], a: 1 },
+                { q: "¿Qué es el 'Packaging'?", opts: ["El envase/empaque", "El envío", "La fábrica"], a: 0 },
+                { q: "¿Qué significa 'CFO'?", opts: ["Director Financiero", "Director Operativo", "Cajero"], a: 0 },
+                { q: "¿Qué es 'Stock'?", opts: ["Inventario", "Mercado de valores", "Sopa"], a: 0 },
+                { q: "¿Qué es el mercado meta?", opts: ["A dónde llegar", "Clientes ideales", "Supermercado"], a: 1 },
+                { q: "¿Qué es un 'Plan de Negocios'?", opts: ["Documento estratégico", "Un sueño", "Contrato"], a: 0 },
+                { q: "¿Qué es una 'Spin-off'?", opts: ["Empresa nacida de otra", "Trompo", "Fusión"], a: 0 },
+                { q: "¿Qué es 'Crowdsourcing'?", opts: ["Subcontratar multitud", "Vender multitudes", "Comprar en masa"], a: 0 },
+                { q: "¿Qué es la ventaja competitiva?", opts: ["Lo que te hace mejor", "Tener más dinero", "Tener suerte"], a: 0 },
+                { q: "¿Qué significa 'FODA' o 'DAFO'?", opts: ["Fondo, Olla, Dinero", "Fortalezas, Oportunidades, Debilidades, Amenazas", "Financiamiento Oficial"], a: 1 },
+                { q: "¿Qué es un Prototipo?", opts: ["Un modelo inicial de tu producto", "Un tipo de robot avanzado", "El director de la empresa"], a: 0 },
+                { q: "¿Qué es 'Innovación'?", opts: ["Copiar algo tal cual", "Vender más caro", "Crear o mejorar algo aportando valor"], a: 2 },
+                { q: "¿Qué es un 'Plan de Marketing'?", opts: ["Estrategia para vender y promocionar", "Un mapa del supermercado", "Una cuenta de ahorros"], a: 0 },
+                { q: "¿Quién es tu 'Competencia Directa'?", opts: ["Tus clientes", "El gobierno", "Empresas que venden lo mismo que tú"], a: 2 },
+                { q: "¿Qué es un 'Logotipo'?", opts: ["Un producto caro", "Símbolo gráfico de una marca", "Una frase de ventas"], a: 1 },
+                { q: "¿Qué es la 'Misión' de una empresa?", opts: ["Su razón de ser actual", "El dinero que tiene en el banco", "Un sueño lejano"], a: 0 },
+                { q: "¿Qué es la 'Visión' de una empresa?", opts: ["Lo que hace día a día", "Su meta a largo plazo en el futuro", "Los lentes del jefe"], a: 1 },
+                { q: "¿Qué son los 'Costos Fijos'?", opts: ["Gastos que no cambian aunque vendas más", "Dinero extra para fiestas", "Impuestos sorpresa"], a: 0 },
+                { q: "¿Qué son los 'Costos Variables'?", opts: ["El pago del alquiler", "Gastos que suben si produces más", "El sueldo base"], a: 1 },
+                { q: "¿Qué es la 'Productividad'?", opts: ["Trabajar sin dormir", "Cansarse mucho", "Hacer más o mejor con menos recursos"], a: 2 },
+                { q: "¿Qué significa 'Rentabilidad'?", opts: ["Capacidad de un negocio para generar ganancias", "Estar endeudado", "Pedir préstamos al banco"], a: 0 },
+                { q: "¿Qué hace un 'Inversor'?", opts: ["Compra el pan", "Trabaja gratis", "Pone dinero esperando ganar más"], a: 2 },
+                { q: "¿Qué es el 'Servicio al Cliente'?", opts: ["Atención antes, durante y después de la compra", "Cobrar el dinero rápido", "Hacer anuncios en TV"], a: 0 },
+                { q: "¿Qué es tu 'Propuesta de Valor'?", opts: ["El precio de tus productos", "La razón por la que te eligen sobre otros", "El IVA que cobras"], a: 1 },
+                { q: "¿Qué significa que un negocio es 'Escalable'?", opts: ["Tiene muchas escaleras", "Aumenta precios cada mes", "Crece en ingresos sin subir mucho sus costos"], a: 2 },
+                { q: "¿Qué es un 'Socio' comercial?", opts: ["Tu competencia", "Alguien que comparte el negocio contigo", "Un amigo del barrio"], a: 1 },
+                { q: "¿Qué es el 'Valor Agregado'?", opts: ["El extra de calidad que le das a un producto", "Un impuesto del gobierno", "El empaque feo"], a: 0 },
+                { q: "¿Qué significa tener 'Liquidez'?", opts: ["Tener muchas deudas", "Tener dinero en efectivo disponible para usar", "Vender agua embotellada"], a: 1 },
+                { q: "¿Qué es un 'Presupuesto'?", opts: ["Un plan de gastos e ingresos", "Una factura de luz", "Un recibo de compra"], a: 0 },
+                { q: "¿Qué es la 'Resiliencia' emprendedora?", opts: ["Rendirse al primer error", "No dormir por estrés", "Capacidad de superar fracasos y seguir"], a: 2 },
+                { q: "¿Qué significa 'Pivotar' en una Startup?", opts: ["Cerrar la empresa", "Cambiar la estrategia si la actual no funciona", "Dar vueltas en la oficina"], a: 1 },
+                { q: "¿Qué es un 'Canal de Distribución'?", opts: ["Un canal de televisión de negocios", "Tuberías de agua", "El camino para que el producto llegue al cliente"], a: 2 },
+                { q: "¿Qué es una 'Patente'?", opts: ["Una multa de tráfico", "Derecho exclusivo sobre un invento tuyo", "Un zapato de cuero"], a: 1 },
+                { q: "¿Qué es la 'Publicidad'?", opts: ["Comunicación pagada para promocionar algo", "Hablar con amigos en la calle", "Regalar tu dinero"], a: 0 },
+                { q: "¿Qué es el marketing de 'Boca a boca'?", opts: ["Comer el producto", "Recomendación hablada entre clientes", "Ir al dentista"], a: 1 },
+                { q: "¿Qué es el 'Inbound Marketing'?", opts: ["Ir hacia adentro", "Vender gritando en la calle", "Atraer clientes con contenido útil de interés"], a: 2 },
+                { q: "¿Qué es una 'Alianza Estratégica'?", opts: ["Pelear contra otra marca", "Acuerdo entre empresas para ayudarse mutuamente", "Una boda"], a: 1 },
+                { q: "¿Qué significa 'Materia Prima'?", opts: ["Recursos básicos extraídos para fabricar productos", "El producto final listo", "Algo de mala calidad"], a: 0 },
+                { q: "¿Qué es un 'Microemprendimiento'?", opts: ["Un negocio muy pequeño, de 1 a 5 personas", "Una empresa internacional", "Ver bacterias"], a: 0 },
+                { q: "¿Qué es el 'Salario Mínimo'?", opts: ["Lo que quieres ganar", "El pago legal más bajo permitido por ley", "Dinero que te sobra"], a: 1 },
+                { q: "¿Qué estudia la 'Logística'?", opts: ["Lógica matemática", "Guardar cosas en cajas", "Organizar el transporte y entrega de productos"], a: 2 },
+                { q: "¿Qué es la 'Demanda' en el mercado?", opts: ["Una demanda legal con abogados", "Cantidad de gente dispuesta a comprar tu producto", "Pedir un favor"], a: 1 },
+                { q: "¿Qué es la 'Oferta'?", opts: ["Un regalo gratis", "Un descuento del 50%", "Cantidad de productos disponibles para vender"], a: 2 },
+                { q: "¿A qué se le llama 'Capital Humano'?", opts: ["A los billetes", "A las máquinas de la fábrica", "A los trabajadores y sus habilidades"], a: 2 },
+                { q: "¿Qué es una 'Factura'?", opts: ["Un pan dulce de panadería", "Documento legal que comprueba una compra-venta", "Una carta de amor"], a: 1 },
+                { q: "¿Qué es el 'Riesgo' en los negocios?", opts: ["Estar seguro al 100% de que ganarás", "Posibilidad de que las cosas salgan mal o pierdas dinero", "Un deporte extremo"], a: 1 },
+                { q: "¿Qué es 'Empatía' con el cliente?", opts: ["Ponerse en su lugar y entender sus necesidades", "Ignorarlo siempre", "Enojarte si no te compra"], a: 0 },
+                { q: "¿Qué hace un buen 'Líder'?", opts: ["Mandar gritando y asustar", "Hacer todo el trabajo solo", "Inspirar, motivar y guiar a su equipo"], a: 2 },
+                { q: "¿Qué es un 'Testeo de mercado'?", opts: ["Un examen escolar", "Probar el producto en pequeño antes de lanzarlo grande", "Preguntar la hora en la calle"], a: 1 },
+                { q: "¿Qué es la 'Venta Cruzada' (Cross-selling)?", opts: ["Cruzar la calle para vender", "Vender un producto complementario al que ya compraron", "Vender enojado"], a: 1 },
+                { q: "¿Qué es 'Upselling'?", opts: ["Ofrecer una versión más cara o premium de lo que iban a comprar", "Vender arriba de un techo", "Subir el volumen de la música"], a: 0 },
+                { q: "¿Qué es tu 'Inventario'?", opts: ["Un invento nuevo tuyo", "Un cuento de fantasía", "La lista detallada de productos que tienes guardados"], a: 2 },
+                { q: "¿Qué es 'Benchmarking'?", opts: ["Compararse con las mejores empresas para mejorar", "Sentarse en un banco de plaza", "Hacer marcas en el piso"], a: 0 },
+                { q: "¿Qué es un 'Plan de Acción'?", opts: ["Saltar en paracaídas", "Los pasos a seguir para lograr tu meta", "El guion de una película de acción"], a: 1 },
+                { q: "¿Qué significa 'Diversificar'?", opts: ["Hacer el trabajo divertido", "Dividir la empresa en dos", "Ofrecer distintos productos para no depender de uno solo"], a: 2 },
+                { q: "¿Qué es el 'Costo de Oportunidad'?", opts: ["Lo que pierdes al elegir una opción sobre otra", "El precio de una oferta", "Dinero encontrado en la calle"], a: 0 },
+                { q: "¿Qué es una 'Microfranquicia'?", opts: ["Franquicia pequeña y barata para replicar", "Vender bacterias", "Una estampilla de correo"], a: 0 },
+                { q: "¿Qué es el 'Retorno sobre el Gasto Publicitario' (ROAS)?", opts: ["Gastos del jefe", "Ganancia obtenida por cada peso invertido en anuncios", "Costo de transporte"], a: 1 },
+                { q: "¿Qué significa 'Cultura Organizacional'?", opts: ["Valores, creencias y hábitos dentro de una empresa", "Ir a museos con la empresa", "Saber de historia empresarial"], a: 0 }
+            ],
+            redes: [
+                { q: "¿Qué es una contraseña segura?", opts: ["Mi nombre", "Letras, números y símbolos", "123456"], a: 1 },
+                { q: "¿Debes aceptar solicitudes de desconocidos?", opts: ["Nunca", "Siempre", "Solo si tienen foto"], a: 0 },
+                { q: "¿Qué hacer si sufres ciberacoso?", opts: ["Responder agresivamente", "Ignorar y borrar la app", "Bloquear y denunciar"], a: 2 },
+                { q: "¿Es seguro compartir tu ubicación en tiempo real?", opts: ["No, es peligroso", "Sí, siempre", "Solo para presumir"], a: 0 },
+                { q: "¿Qué es la autenticación de dos pasos?", opts: ["Dos contraseñas iguales", "Capa extra de seguridad", "Entrar dos veces"], a: 1 },
+                { q: "¿Qué significa un candado junto a la URL?", opts: ["Sitio bloqueado", "Página de compras", "Conexión segura"], a: 2 },
+                { q: "¿Qué es el 'Phishing'?", opts: ["Robo de datos engañando al usuario", "Pescar en internet", "Un virus de celular"], a: 0 },
+                { q: "¿Debes usar la misma contraseña para todo?", opts: ["Sí, es más fácil", "No, nunca", "Solo en redes sociales"], a: 1 },
+                { q: "¿Qué debes hacer antes de hacer clic en un enlace sospechoso?", opts: ["Hacer clic rápido", "No hacer clic y borrar", "Reenviarlo"], a: 1 },
+                { q: "¿Qué información NO debes publicar en redes?", opts: ["Dirección y teléfono", "Gustos musicales", "Memes"], a: 0 },
+                { q: "¿Qué es el ciberbullying?", opts: ["Jugar en línea", "Acoso a través de internet", "Hacer amigos"], a: 1 },
+                { q: "¿Es seguro usar redes Wi-Fi públicas para compras?", opts: ["Sí, es gratis", "Solo si es rápida", "No, pueden robar tus datos"], a: 2 },
+                { q: "¿Qué hace un antivirus?", opts: ["Protege contra software malicioso", "Limpia la pantalla", "Acelera el internet"], a: 0 },
+                { q: "Si un amigo te pide dinero urgente por chat, ¿qué haces?", opts: ["Le transfiero de inmediato", "Lo llamo para confirmar", "Le pido más datos por chat"], a: 1 },
+                { q: "¿Qué es el 'Grooming'?", opts: ["Cepillar mascotas", "Engaño de adultos a menores en red", "Jugar videojuegos"], a: 1 },
+                { q: "¿Qué debes revisar en tus redes sociales regularmente?", opts: ["Opciones de privacidad", "Cuántos likes tengo", "Los colores"], a: 0 },
+                { q: "¿Es bueno guardar contraseñas en navegadores públicos?", opts: ["Siempre", "Solo si tengo prisa", "Nunca"], a: 2 },
+                { q: "¿Qué significa hacer 'Sexting' seguro?", opts: ["Lo más seguro es no hacerlo", "Usar filtros", "Enviar por WhatsApp"], a: 0 },
+                { q: "¿Por qué debes tapar tu webcam si no la usas?", opts: ["Para no gastar batería", "Para evitar espionaje", "Porque se ensucia"], a: 1 },
+                { q: "¿Qué es el 'Malware'?", opts: ["Ropa de marca", "Software malicioso", "Un error de red"], a: 1 },
+                { q: "Si te dicen 'Ganaste un premio, da clic aquí', ¿qué es?", opts: ["Mi día de suerte", "Un posible fraude", "Un regalo seguro"], a: 1 },
+                { q: "¿Cómo proteger tu perfil de Facebook?", opts: ["Ponerlo privado", "Subir muchas fotos", "Etiquetar a todos"], a: 0 },
+                { q: "¿Qué es la huella digital en internet?", opts: ["Marcar la pantalla", "Contraseña táctil", "Rastro de lo que haces online"], a: 2 },
+                { q: "¿Debes compartir fotos íntimas por internet?", opts: ["Sí, es normal", "No, pierdes el control", "Solo a conocidos"], a: 1 },
+                { q: "¿Qué hacer con un correo de un banco pidiendo claves?", opts: ["Ignorar y borrar", "Responder con las claves", "Reenviar a amigos"], a: 0 },
+                { q: "¿Es seguro descargar apps fuera de tiendas oficiales?", opts: ["Sí, son gratis", "Solo si son juegos", "No, tienen riesgo de virus"], a: 2 },
+                { q: "¿Qué es el 'Ransomware'?", opts: ["Secuestro de datos pidiendo rescate", "Ropa de internet", "Un antivirus"], a: 0 },
+                { q: "¿Qué significa actualizar el software de tu celular?", opts: ["Gasta memoria", "Mejora seguridad y parches", "Cambia los colores"], a: 1 },
+                { q: "¿Puedes borrar algo de internet para siempre?", opts: ["Sí, fácilmente", "Casi imposible, deja rastro", "Solo pagando"], a: 1 },
+                { q: "¿Qué es una red VPN?", opts: ["Conexión privada y segura", "Red de videojuegos", "Virus Potencial Nuevo"], a: 0 },
+                { q: "¿Qué haces si alguien roba tu cuenta de Instagram?", opts: ["Crear otra sin decir nada", "Avisar a amigos y recuperar", "Dejarlo así"], a: 1 },
+                { q: "¿Debes creer todas las noticias que ves en redes?", opts: ["Sí, siempre son verdad", "Solo si tienen foto", "No, verificar en fuentes"], a: 2 },
+                { q: "¿Qué es el 'Catfishing'?", opts: ["Pescar gatos", "Crear perfiles falsos para engañar", "Un juego online"], a: 1 },
+                { q: "¿Qué debes hacer con tus dispositivos viejos antes de venderlos?", opts: ["Restaurar de fábrica", "Borrar solo las fotos", "Romperlos"], a: 0 },
+                { q: "¿Por qué es malo compartir tu pase de abordar en redes?", opts: ["Se ve feo", "Tiene códigos con tus datos", "Te roban el vuelo"], a: 1 },
+                { q: "¿Es buena idea hacer retos virales peligrosos?", opts: ["Sí, dan seguidores", "Solo si alguien graba", "No, arriesgas tu vida"], a: 2 },
+                { q: "¿Qué es un 'Hacker' malicioso (Cracker)?", opts: ["Un técnico experto", "Alguien que roba o daña sistemas", "Un jugador bueno"], a: 1 },
+                { q: "¿Qué debes hacer si ves a un amigo sufriendo ciberacoso?", opts: ["Apoyarlo y denunciar", "Reírme", "Ignorar el tema"], a: 0 },
+                { q: "¿Qué riesgo tiene responder encuestas de 'Qué personaje eres'?", opts: ["Perder tiempo", "Robo de datos personales", "Que salga un mal resultado"], a: 1 },
+                { q: "¿Qué es un 'Troll' en redes sociales?", opts: ["Usuario que provoca y molesta", "Un monstruo", "Un amigo secreto"], a: 0 },
+                { q: "¿Es seguro guardar claves en un bloc de notas sin contraseña?", opts: ["Sí, nadie lo lee", "No, es muy vulnerable si toman tu equipo", "Solo si son pocas"], a: 1 },
+                { q: "¿Qué debes hacer si un correo dice 'Tu cuenta será bloqueada, entra aquí'?", opts: ["Entrar rápido", "Reenviarlo", "No hacer clic y verificar la fuente oficial"], a: 2 },
+                { q: "¿Qué es un ataque de 'Fuerza Bruta'?", opts: ["Romper la computadora", "Probar miles de claves hasta adivinar la tuya", "Un virus fuerte"], a: 1 },
+                { q: "¿Por qué usar Wi-Fi con contraseña y seguridad WPA2/WPA3?", opts: ["Porque cifran y protegen tu información", "Porque son más rápidas", "Porque son gratis"], a: 0 },
+                { q: "¿Qué significa hacer un 'Backup' o Copia de seguridad?", opts: ["Ir hacia atrás", "Guardar una copia de tus archivos importantes", "Borrar todo el disco"], a: 1 },
+                { q: "¿Qué es la 'Ingeniería Social' en internet?", opts: ["Manipular psicológicamente a personas para robarles datos", "Construir redes de amigos", "Una carrera universitaria"], a: 0 },
+                { q: "¿Por qué es peligroso hacer 'Root' o 'Jailbreak' a tu celular?", opts: ["Quita las defensas de seguridad de fábrica", "Rompe la pantalla táctil", "Gasta la batería muy rápido"], a: 0 },
+                { q: "¿Qué significa 'Cifrado de extremo a extremo' en un chat?", opts: ["Que el mensaje es muy largo", "Que se borra solo a las 24 horas", "Solo tú y quien lo recibe pueden leer el mensaje"], a: 2 },
+                { q: "¿Es seguro usar puertos USB públicos para cargar tu celular?", opts: ["Sí, son justo para eso", "No, podrían robar tus datos (Juice Jacking)", "Solo si carga muy rápido"], a: 1 },
+                { q: "¿Qué es el 'Shoulder Surfing'?", opts: ["Alguien espiando tu pantalla por encima de tu hombro", "Surfear en la playa", "Un virus de fotos"], a: 0 },
+                { q: "¿Debes dar el CVV (3 números de atrás de tu tarjeta) por teléfono?", opts: ["Siempre que me llamen", "Solo a los bancos", "Nunca, a menos que tú inicies la compra segura"], a: 2 },
+                { q: "¿Qué es una 'Botnet'?", opts: ["Una red social nueva", "Un antivirus gratuito", "Red de computadoras infectadas controladas por hackers"], a: 2 },
+                { q: "¿Qué haces si encuentras una memoria USB tirada en la calle?", opts: ["No conectarla a tu equipo, podría tener malware", "Conectarla para ver de quién es", "Venderla por internet"], a: 0 },
+                { q: "¿Qué es un programa 'Keylogger'?", opts: ["Registra todo lo que escribes en tu teclado en secreto", "Una llave digital", "Un protector de pantalla"], a: 0 },
+                { q: "¿Por qué debes siempre cerrar sesión en computadoras públicas?", opts: ["Para ahorrar luz", "Para evitar que alguien suplante tu identidad", "Para que no se trabe la PC"], a: 1 },
+                { q: "¿Qué es el fraude por 'Smishing'?", opts: ["Phishing pero a través de mensajes de texto / SMS", "Sonreír en todas las fotos", "Romper la pantalla del móvil"], a: 0 },
+                { q: "¿Qué es el fraude por 'Vishing'?", opts: ["Ver videos online todo el día", "Un juego de realidad virtual", "Estafas hechas a través de llamadas telefónicas"], a: 2 },
+                { q: "¿Debes compartir tu clave de Wi-Fi con cualquier vecino?", opts: ["Sí, hay que ser amables", "No, podrían espiar tu tráfico o cometer delitos desde tu red", "Da igual si es rápido"], a: 1 },
+                { q: "¿Por qué se recomienda apagar el Bluetooth si no lo usas?", opts: ["Para que suene más fuerte la música", "No sirve de nada", "Evita conexiones no autorizadas y ahorra batería"], a: 2 },
+                { q: "¿Qué te asegura ver 'HTTPS' al principio de una página web?", opts: ["Que es una web de fotos", "Que la comunicación entre ti y la web está cifrada", "Que cargará súper rápido"], a: 1 },
+                { q: "¿Qué es la famosa 'Deep Web'?", opts: ["La parte de internet que no aparece en Google o buscadores comunes", "Una página de puros memes", "Un cable submarino de red"], a: 0 },
+                { q: "¿Qué debes hacer antes de vender o regalar tu computadora vieja?", opts: ["Borrar todo y restablecerla a estado de fábrica", "Limpiarle la pantalla", "Quitarle las calcomanías"], a: 0 },
+                { q: "¿Es normal que una app de linterna pida acceso a tus contactos y ubicación?", opts: ["Es normal, siempre lo acepto", "Es sospechoso y no debes dárselo", "Solo si la app es gratis"], a: 1 },
+                { q: "¿Qué es la 'Verificación en dos pasos' (2FA o MFA)?", opts: ["Dos contraseñas iguales", "Entrar y salir de la cuenta", "Pedirte un código extra a tu celular para iniciar sesión"], a: 2 },
+                { q: "¿Qué es un 'Scam' en internet?", opts: ["Una red social de videos", "Un escáner para documentos", "Una estafa electrónica diseñada para engañar y robar"], a: 2 },
+                { q: "¿Por qué es malo enviar fotos de tus tarjetas de crédito por WhatsApp?", opts: ["Gastan muchos datos de internet", "Quedan en la red y los servidores, pudiendo ser robadas", "Se borran automáticamente solas"], a: 1 },
+                { q: "¿Qué hace un 'Parche de seguridad' en tu dispositivo?", opts: ["Una curita para la pantalla rota", "Un nuevo fondo de pantalla", "Actualización que arregla un agujero o fallo vulnerable del sistema"], a: 2 },
+                { q: "¿Qué hacer de inmediato si notas actividad rara en tu cuenta de Facebook?", opts: ["Cambiar tu contraseña y activar la verificación de dos pasos", "Borrar la cuenta y perder todo", "Ignorarlo a ver si pasa"], a: 0 },
+                { q: "¿Qué es el 'Doxing'?", opts: ["Publicar información personal y privada de alguien sin su permiso", "Un deporte de invierno", "Cifrar datos de una memoria"], a: 0 },
+                { q: "¿Qué hace un virus tipo 'Ransomware'?", opts: ["Te regala ropa virtual", "Secuestra y bloquea tus archivos pidiendo un pago para liberarlos", "Un antivirus que limpia tu PC"], a: 1 },
+                { q: "¿Qué hacer si te escribe un familiar desde un 'número nuevo' pidiendo dinero urgente?", opts: ["Llamar al número original de ese familiar para confirmar", "Transferirle el dinero muy rápido", "Bloquearlo sin preguntar nada"], a: 0 },
+                { q: "¿Qué significa 'Zero-Day' en el mundo de la ciberseguridad?", opts: ["El día de descanso de los informáticos", "Un virus que te borra todo", "Una vulnerabilidad nueva que aún no tiene parche de solución"], a: 2 },
+                { q: "¿Qué datos ocultos (metadatos) puede tener una simple foto que subes?", opts: ["Solo su tamaño y colores", "Ubicación GPS exacta, fecha y qué celular tomaste", "Nada, es solo una imagen"], a: 1 },
+                { q: "¿Para qué sirve usar un 'Gestor de contraseñas'?", opts: ["Para usar '1234' en todas las páginas", "Es un virus troyano", "Para crear y guardar claves súper fuertes sin tener que recordarlas todas"], a: 2 },
+                { q: "¿Qué es un malware de tipo 'Caballo de Troya' (Troyano)?", opts: ["Programa maligno que entra disfrazado de una aplicación útil o inofensiva", "Un virus solo para caballos", "Una película épica gratis"], a: 0 },
+                { q: "¿Por qué NO debes usar tu fecha de cumpleaños como contraseña?", opts: ["Porque es demasiado larga", "Porque nunca se te va a olvidar", "Porque es información pública facilísima de investigar"], a: 2 },
+                { q: "¿Qué es el 'Ciberespionaje'?", opts: ["Ver cámaras de tráfico en vivo", "Robar secretos digitales de empresas, gobiernos o individuos", "Espiar las fotos de tu ex"], a: 1 },
+                { q: "¿Para qué se usa una 'VPN' (Red Privada Virtual)?", opts: ["Un virus sumamente peligroso", "Para ocultar tu dirección IP y proteger tus datos al navegar", "Una red social exclusiva para gamers"], a: 1 },
+                { q: "¿Por qué hay que tener cuidado al aceptar todas las 'Cookies' en internet?", opts: ["Porque te envían galletas físicas a casa", "Porque rompen tu pantalla o mouse", "Porque rastrean tus hábitos de navegación y lo que haces online"], a: 2 },
+                { q: "¿Qué es la 'Autenticación Biométrica'?", opts: ["Una contraseña escrita de más de 20 letras", "Usar tu huella digital o rostro para desbloquear", "Un examen médico por internet"], a: 1 },
+                { q: "¿Qué debes hacer con la pantalla si te levantas de tu computadora en el trabajo?", opts: ["Solo si vuelvo rápido la dejo abierta", "Bloquearla inmediatamente (ej. Win+L)", "Dejarla prendida para que vean mis fotos"], a: 1 },
+                { q: "¿Qué es el delito de 'Suplantación de identidad'?", opts: ["Cambiar tu nombre legalmente en el juzgado", "Robar un pasaporte físico", "Crear perfiles o fingir ser otra persona en internet para engañar"], a: 2 },
+                { q: "¿Qué debes hacer si recibes un SMS del banco diciendo 'Inicia sesión aquí urgente'?", opts: ["Responder el SMS con tu clave real", "Reenviarlo a todos tus contactos", "No entrar ahí, e ingresar siempre desde la app oficial instalada"], a: 2 },
+                { q: "¿Qué riesgo principal tiene descargar software pirata ('cracked') gratis?", opts: ["Que a veces funciona más lento", "Que los creadores te manden cartas a casa", "Que muchísimas veces esconden troyanos o virus silenciosos"], a: 2 },
+                { q: "¿En qué consiste el 'Pharming' a diferencia del Phishing?", opts: ["Robar fotos de granjas", "En redirigirte a una web clonada fraudulenta aunque escribas bien la dirección", "En mandar muchos SMS"], a: 1 },
+                { q: "¿Qué es el 'Spoofing' en los ataques informáticos?", opts: ["Escupir al monitor de la computadora", "Borrar archivos basura", "Falsificar una identidad (como fingir un número telefónico o correo) para engañar"], a: 2 },
+                { q: "¿Por qué recomiendan tener un 'Firewall' o Cortafuegos?", opts: ["Para apagar incendios si se quema tu PC", "Para evitar que el teléfono se sobrecaliente al sol", "Porque bloquea e impide accesos no autorizados a tu red desde fuera"], a: 2 },
+                { q: "¿Qué es un 'Ataque DDoS' contra una página web?", opts: ["Un antivirus potente de Microsoft", "Un juego de disparos online multijugador", "Saturar un servidor con tráfico masivo falso para colapsarlo y que deje de funcionar"], a: 2 },
+                { q: "¿Qué debes hacer sistemáticamente con los correos detectados en la carpeta de SPAM?", opts: ["No hacerles clic, ignorarlos y borrarlos por precaución", "Leerlos todos a ver si gane algo", "Responderlos para decirles que paren"], a: 0 },
+                { q: "¿Es verdad que tu banco te llamará para pedirte tu clave secreta de la App?", opts: ["Nunca, ningún banco real solicita claves de acceso por teléfono", "Sí, si hay una emergencia grave", "Solo el gerente lo hace"], a: 0 }
+            ]
+        };
+
+        const QUESTIONS_PER_GAME = 15;
+        const { useState, useEffect, useRef, useMemo } = React;
+
+        const Confetti = ({ amount = 100 }) => {
+            const confettiPieces = useMemo(() => {
+                return [...Array(amount)].map((_, i) => ({
+                    left: `${Math.random() * 100}%`,
+                    backgroundColor: ['#FF0080', '#00FFFF', '#FFFF00', '#7928CA', '#FF4D4D', '#10B981', '#FFFFFF'][Math.floor(Math.random()*7)],
+                    animationDelay: `${Math.random() * 0.3}s`,
+                    transform: `rotate(${Math.random() * 360}deg)`
+                }));
+            }, [amount]);
+
+            return (
+                <div className="fixed inset-0 pointer-events-none overflow-hidden z-[8000]">
+                    {confettiPieces.map((style, i) => (
+                        <div key={i} className="confetti-piece" style={style} />
+                    ))}
+                </div>
+            );
+        };
+
+        function App() {
+            const [isLoading, setIsLoading] = useState(true);
+            const [loadingProgress, setLoadingProgress] = useState(0); 
+            const [loadingText, setLoadingText] = useState("INFUNDIENDO MAGIA...");
+            const [gameState, setGameState] = useState('loading'); 
+            const [category, setCategory] = useState(null);
+            const [numPlayers, setNumPlayers] = useState(1);
+            const [currentPlayer, setCurrentPlayer] = useState(1);
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [scores, setScores] = useState({ 1: 0, 2: 0 });
+            const [timeLeft, setTimeLeft] = useState(100);
+            const [countdown, setCountdown] = useState(3);
+            const [selectedOption, setSelectedOption] = useState(null);
+            
+            // Estado Registro
+            const [isRegistered, setIsRegistered] = useState(false);
+            const [isSubmitting, setIsSubmitting] = useState(false);
+            const [formData, setFormData] = useState({
+                nombre: '', correo: '', ciudad: '', telefono: '', organismo: ''
+            });
+
+            const [showConfetti, setShowConfetti] = useState(false);
+            const [shake, setShake] = useState(false);
+            const [wrongFlash, setWrongFlash] = useState(false);
+            const [timeUpAnim, setTimeUpAnim] = useState(false);
+            const [isMuted, setIsMuted] = useState(false);
+            const [gameQuestions, setGameQuestions] = useState([]);
+            const advanceTurnRef = useRef();
+
+            useEffect(() => {
+                const bgm = document.getElementById('sfx-bgMusic');
+                if (bgm) bgm.muted = isMuted;
+            }, [isMuted]);
+
+            const startMusic = () => {
+                if (!isMuted) {
+                    const bgm = document.getElementById('sfx-bgMusic');
+                    if (bgm && bgm.paused) {
+                        bgm.volume = 0.1;
+                        bgm.play().catch(e => {});
+                    }
+                }
+            };
+
+            const playSound = (type) => {
+                if (isMuted) return; 
+                try {
+                    const src = AUDIO_URLS[type];
+                    if (src) {
+                        const audio = new Audio(src);
+                        audio.volume = 1.0; 
+                        audio.play().catch(e => {});
+                    }
+                } catch(e) {}
+            };
+
+            const toggleMute = (e) => {
+                e.stopPropagation(); 
+                setIsMuted(!isMuted);
+                if (isMuted) startMusic();
+            };
+
+            // LOGICA DE CARGA Y VERIFICACIÓN DE REGISTRO
+            useEffect(() => {
+                const userRegistered = localStorage.getItem('trivia_user_registered') === 'true';
+                setIsRegistered(userRegistered);
+
+                const totalDuration = 9000; 
+                const updateInterval = 50;
+                let elapsed = 0;
+                let phase = 0;
+
+                const progressTimer = setInterval(() => {
+                    elapsed += updateInterval;
+                    const percent = Math.min(100, Math.floor((elapsed / totalDuration) * 100));
+                    setLoadingProgress(percent);
+
+                    if (percent >= 25 && phase === 0) { setLoadingText("INICIANDO SISTEMAS..."); playSound('pop'); phase = 1; }
+                    else if (percent >= 50 && phase === 1) { setLoadingText("CARGANDO PREGUNTAS..."); playSound('pop'); phase = 2; }
+                    else if (percent >= 75 && phase === 2) { setLoadingText("ACTIVANDO NEÓN..."); playSound('pop'); phase = 3; }
+                    else if (percent === 100 && phase === 3) { setLoadingText("¡TODO LISTO!"); phase = 4; }
+
+                    if (elapsed >= totalDuration) {
+                        clearInterval(progressTimer);
+                        setTimeout(() => {
+                            setIsLoading(false);
+                            // Decide hacia donde ir despues de cargar
+                            setGameState(userRegistered ? 'menu' : 'register');
+                        }, 800);
+                    }
+                }, updateInterval);
+                
+                return () => clearInterval(progressTimer);
+            }, []);
+
+            // ENVÍO DE FORMULARIO DE REGISTRO
+            const handleRegisterSubmit = async (e) => {
+                e.preventDefault();
+                playSound('playBtn');
+                setIsSubmitting(true);
+
+                const urlParams = new URLSearchParams();
+                urlParams.append("nombre", formData.nombre);
+                urlParams.append("correo", formData.correo);
+                urlParams.append("ciudad", formData.ciudad);
+                urlParams.append("telefono", formData.telefono);
+                urlParams.append("organismo", formData.organismo);
+
+                try {
+                    if (SCRIPT_URL && SCRIPT_URL !== "TU_LINK_DE_APPS_SCRIPT_AQUI") {
+                        await fetch(SCRIPT_URL, {
+                            method: "POST",
+                            body: urlParams,
+                            headers: { "Content-Type": "application/x-www-form-urlencoded" }
+                        });
+                    }
+                    // Guardamos que ya se registró
+                    localStorage.setItem('trivia_user_registered', 'true');
+                    setIsRegistered(true);
+                    playSound('correct'); // Éxito al registrar
+                    setGameState('menu');
+                } catch (error) {
+                    console.error("Error al registrar:", error);
+                    // Para no arruinar la experiencia, si falla red lo dejamos jugar
+                    localStorage.setItem('trivia_user_registered', 'true');
+                    setIsRegistered(true);
+                    setGameState('menu');
+                } finally {
+                    setIsSubmitting(false);
+                }
+            };
+
+            const handleInputChange = (e) => {
+                setFormData({ ...formData, [e.target.name]: e.target.value });
+            };
+
+            const triggerWrongEffect = () => {
+                setShake(true);
+                setWrongFlash(true);
+                if (navigator.vibrate) { try { navigator.vibrate(200); } catch (e) {} }
+                setTimeout(() => setWrongFlash(false), 500); 
+            };
+
+            const resetTurn = () => { 
+                setSelectedOption(null); 
+                setTimeLeft(100); 
+                setShowConfetti(false); 
+                setShake(false); 
+                setTimeUpAnim(false);
+            };
+
+            advanceTurnRef.current = () => {
+                let nextPlayer = currentPlayer;
+                let nextIndex = currentQIndex;
+                if (numPlayers === 2) {
+                    nextPlayer = currentPlayer === 1 ? 2 : 1;
+                    if (currentPlayer === 2) nextIndex++;
+                } else {
+                    nextIndex++;
+                }
+
+                if (nextIndex >= gameQuestions.length) {
+                    setGameState('result');
+                    playSound('win'); 
+                } else {
+                    setCurrentPlayer(nextPlayer);
+                    setCurrentQIndex(nextIndex);
+                    resetTurn();
+                }
+            };
+
+            useEffect(() => {
+                let timer;
+                if (gameState === 'playing' && selectedOption === null && !timeUpAnim && timeLeft > 0) {
+                    timer = setInterval(() => setTimeLeft(prev => prev - 0.5), 50);
+                }
+                return () => clearInterval(timer);
+            }, [gameState, selectedOption, timeLeft, timeUpAnim]);
+
+            useEffect(() => {
+                if (gameState === 'playing' && timeLeft <= 0 && selectedOption === null && !timeUpAnim) {
+                    setTimeUpAnim(true);
+                    playSound('timeUp'); // SONIDO ORIGINAL TIEMPO AGOTADO
+                    triggerWrongEffect();
+                    setTimeout(() => advanceTurnRef.current(), 2500); 
+                }
+            }, [timeLeft, gameState, selectedOption, timeUpAnim]);
+
+            useEffect(() => {
+                let interval;
+                if (gameState === 'countdown') {
+                    playSound('countdownTick');
+                    interval = setInterval(() => {
+                        setCountdown(prev => {
+                            if (prev === 1) {
+                                setTimeout(() => { setGameState('playing'); resetTurn(); }, 600);
+                                playSound('countdownGo');
+                                return "GO!";
+                            }
+                            if (typeof prev === 'number') {
+                                playSound('countdownTick');
+                                return prev - 1;
+                            }
+                            return prev;
+                        });
+                    }, 1000);
+                }
+                return () => clearInterval(interval);
+            }, [gameState]);
+
+            const shuffleArray = (array) => {
+                let newArr = [...array];
+                for (let i = newArr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+                }
+                return newArr;
+            };
+
+            const startGame = (p, cat) => { 
+                startMusic(); 
+                playSound('selectPlayers');
+                setNumPlayers(p); 
+                setScores({1:0, 2:0}); 
+                setCurrentPlayer(1); 
+                setCurrentQIndex(0); 
+
+                const shuffledQuestions = shuffleArray(QUIZ_DATA[cat]).slice(0, QUESTIONS_PER_GAME).map(q => {
+                    const mappedOpts = q.opts.map((opt, idx) => ({ opt, isCorrect: idx === q.a }));
+                    const shuffledOpts = shuffleArray(mappedOpts);
+                    return { q: q.q, opts: shuffledOpts.map(o => o.opt), a: shuffledOpts.findIndex(o => o.isCorrect) };
+                });
+                
+                setGameQuestions(shuffledQuestions);
+                setCountdown(3); 
+                setGameState('countdown'); 
+            };
+
+            const handleAnswer = (index) => {
+                if (selectedOption !== null || timeUpAnim) return; 
+                setSelectedOption(index);
+                const currentQ = gameQuestions[currentQIndex];
+                const isCorrect = index === currentQ.a;
+
+                if (isCorrect) {
+                    playSound('correct'); // SONIDO ORIGINAL ACIERTO
+                    setScores(prev => ({ ...prev, [currentPlayer]: prev[currentPlayer] + 100 + Math.ceil(timeLeft) }));
+                    setShowConfetti(true);
+                } else {
+                    playSound('wrong'); // SONIDO ORIGINAL ERROR
+                    triggerWrongEffect();
+                }
+                setTimeout(() => advanceTurnRef.current(), 1500);
+            };
+
+            const renderView = () => {
+                if (isLoading) {
+                    return (
+                        <div className="flex flex-col items-center z-20 w-full px-4 text-center">
+                            <div className={`relative mb-12 flex justify-center items-center w-32 h-32 md:w-48 md:h-48 ${loadingProgress === 100 ? 'animate-explode-out' : 'animate-pulse-3d'}`}>
+                                <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_20px_20px_rgba(0,0,0,0.5)]">
+                                    <defs>
+                                        <linearGradient id="multiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stopColor="#00FFFF" />
+                                            <stop offset="50%" stopColor="#FF0080" />
+                                            <stop offset="100%" stopColor="#7928CA" />
+                                        </linearGradient>
+                                    </defs>
+                                    <text x="50" y="78" fontFamily="Chewy, sans-serif" fontSize="90" fontWeight="900" textAnchor="middle" fill="url(#multiGrad)">?</text>
+                                </svg>
+                            </div>
+                            <div className="loading-bar-container mb-4">
+                                <div className="loading-bar-fill" style={{width: `${loadingProgress}%`}}></div>
+                            </div>
+                            <div className="flex flex-col items-center w-full max-w-[350px] mt-2 text-white">
+                                <span className="text-sm md:text-lg font-bold tracking-widest animate-pulse text-slate-300">{loadingText}</span>
+                                <span className="text-3xl md:text-4xl font-black mt-1 text-[#00FFFF]">{loadingProgress}%</span>
+                            </div>
+                        </div>
+                    );
+                }
+
+                if (gameState === 'register') {
+                    return (
+                        <div className="flex flex-col items-center z-10 anim-enter w-full px-4 max-w-lg mx-auto py-8">
+                            <div className="question-panel p-6 sm:p-8 md:p-10 w-full text-left shadow-[0_0_30px_rgba(0,255,255,0.2)]">
+                                <div className="flex items-center gap-3 mb-6 border-b border-slate-600 pb-4">
+                                    <div className="bg-gradient-to-r from-cyan-500 to-blue-500 p-2 rounded-xl text-white shadow-[0_0_15px_rgba(0,255,255,0.4)]">
+                                        <Icons.User size={28} />
+                                    </div>
+                                    <h2 className="text-2xl sm:text-3xl font-display font-black text-white drop-shadow-md">REGISTRO ÉPICO</h2>
+                                </div>
+                                <p className="text-sm sm:text-base text-slate-300 font-bold mb-6">Regístrate una sola vez para desbloquear la aventura para siempre.</p>
+                                
+                                <form onSubmit={handleRegisterSubmit} className="flex flex-col gap-4">
+                                    {/* Obligatorios */}
+                                    <div>
+                                        <label className="block text-xs font-bold text-cyan-400 uppercase tracking-widest mb-1 ml-1">Nombre Completo <span className="text-pink-500">*</span></label>
+                                        <input type="text" name="nombre" required value={formData.nombre} onChange={handleInputChange} className="neon-input" placeholder="Ej. Juan Pérez" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-cyan-400 uppercase tracking-widest mb-1 ml-1">Correo Electrónico <span className="text-pink-500">*</span></label>
+                                        <input type="email" name="correo" required value={formData.correo} onChange={handleInputChange} className="neon-input" placeholder="tu@correo.com" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-cyan-400 uppercase tracking-widest mb-1 ml-1">Ciudad <span className="text-pink-500">*</span></label>
+                                        <input type="text" name="ciudad" required value={formData.ciudad} onChange={handleInputChange} className="neon-input" placeholder="Ej. Madrid" />
+                                    </div>
+                                    
+                                    {/* Opcionales */}
+                                    <div>
+                                        <label className="block text-xs font-bold text-cyan-400 uppercase tracking-widest mb-1 ml-1">Teléfono <span className="text-slate-500 font-normal">(Opcional)</span></label>
+                                        <input type="tel" name="telefono" value={formData.telefono} onChange={handleInputChange} className="neon-input" placeholder="Ej. 555 123 4567" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-cyan-400 uppercase tracking-widest mb-1 ml-1">Organismo <span className="text-slate-500 font-normal">(Escuela/Empresa)</span></label>
+                                        <input type="text" name="organismo" value={formData.organismo} onChange={handleInputChange} className="neon-input" placeholder="Ej. Universidad XYZ" />
+                                    </div>
+
+                                    <button type="submit" disabled={isSubmitting} className="btn-rainbow mt-4 text-lg sm:text-xl py-4 flex justify-center items-center gap-3 shadow-[0_0_20px_rgba(255,0,128,0.5)] w-full disabled:opacity-50 disabled:scale-100 disabled:cursor-not-allowed">
+                                        {isSubmitting ? (
+                                            <span className="animate-pulse">GUARDANDO DATOS...</span>
+                                        ) : (
+                                            <><Icons.Play size={24} /> GUARDAR Y JUGAR</>
+                                        )}
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    );
+                }
+
+                if (gameState === 'menu') {
+                    return (
+                        <div className="flex flex-col items-center z-10 anim-enter w-full px-4 max-w-7xl mx-auto">
+                            <h1 className="text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] font-display font-black text-transparent bg-clip-text text-rainbow mb-2 md:mb-4 tracking-tighter anim-title-breathe text-center leading-none">TRIVIA</h1>
+                            <div className="bg-white/10 backdrop-blur-md px-4 py-2 md:px-8 md:py-2 rounded-full shadow-[0_0_20px_rgba(255,0,128,0.3)] border border-white/20 transform rotate-2 hover:rotate-0 transition-all duration-500 hover:scale-110 mb-8 md:mb-12 cursor-pointer anim-dynamic-float">
+                                <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-widest uppercase bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-pink-500 text-center animate-pulse drop-shadow-[0_0_15px_rgba(236,72,153,0.8)]">BURST</h2>
+                            </div>
+                            <div className="main-logo-container mb-12">
+                                <img src="https://images4.imagebam.com/e1/2a/5d/ME163P2M_o.png" alt="Empresa" className="main-logo-img" />
+                            </div>
+                            <button onClick={() => { playSound('playBtn'); setGameState('category'); }} 
+                                className="btn-rainbow text-xl sm:text-2xl md:text-3xl px-10 py-4 sm:px-16 sm:py-6 rounded-full flex items-center gap-3 sm:gap-4 mt-4 hover:shadow-[0_0_40px_rgba(255,0,128,0.8)] hover:scale-110 transition-transform">
+                                <Icons.Play size={32} className="w-6 h-6 sm:w-8 sm:h-8" /> JUGAR AHORA
+                            </button>
+                        </div>
+                    );
+                }
+
+                if (gameState === 'category') {
+                    return (
+                        <div className="flex flex-col items-center w-full px-4 min-h-[80vh] justify-center">
+                            <div className="text-center mb-8 sm:mb-12 anim-slide-up">
+                                <span className="text-cyan-400 font-bold tracking-[0.3em] uppercase text-xs">Inicia la aventura</span>
+                                <h2 className="text-4xl sm:text-6xl md:text-7xl font-display font-black text-white mt-2">SELECCIONA TEMA</h2>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 w-full max-w-5xl z-10 perspective-1000">
+                                <div onClick={() => { playSound('selectTheme'); setCategory('emprendimiento'); setGameState('selection_popup'); }} className="theme-card-neon anim-dynamic-float group" style={{'--glow-color': '#00ffff', '--glow-shadow': 'rgba(0,255,255,0.4)'}}>
+                                    <div className="theme-icon-container text-cyan-400"><Icons.TrendingUp size={50} /></div>
+                                    <h3 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white mb-3 text-center">EMPRENDIMIENTO</h3>
+                                    <p className="text-slate-300 text-center text-sm md:text-base max-w-[280px]">Domina el mundo de los negocios y startups.</p>
+                                </div>
+                                <div onClick={() => { playSound('selectTheme'); setCategory('redes'); setGameState('selection_popup'); }} className="theme-card-neon anim-dynamic-float group" style={{'--glow-color': '#ec4899', '--glow-shadow': 'rgba(236,72,153,0.4)', animationDelay: "0.5s"}}>
+                                    <div className="theme-icon-container text-pink-400"><Icons.Smartphone size={50} /></div>
+                                    <h3 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white mb-3 text-center">REDES Y SEGURIDAD</h3>
+                                    <p className="text-slate-300 text-center text-sm md:text-base max-w-[280px]">Protege tu identidad en el mundo digital.</p>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                }
+
+                if (gameState === 'selection_popup') {
+                    return (
+                        <div className="fixed inset-0 bg-slate-900/80 flex items-center justify-center z-[5000] p-4 backdrop-blur-md anim-enter">
+                            <div className="question-panel border-t-[#7928CA] p-8 md:p-12 text-center w-full max-w-lg">
+                                <h2 className="text-3xl md:text-4xl font-display font-black text-white mb-8">JUGADORES</h2>
+                                <div className="grid gap-4">
+                                    <button onClick={() => startGame(1, category)} className="p-4 text-xl font-bold text-white border-2 border-slate-600 hover:border-cyan-400 bg-slate-800/80 rounded-2xl">1 JUGADOR</button>
+                                    <button onClick={() => startGame(2, category)} className="p-4 text-xl font-bold text-white border-2 border-slate-600 hover:border-pink-400 bg-slate-800/80 rounded-2xl">2 JUGADORES</button>
+                                </div>
+                                <button onClick={() => { playSound('click'); setGameState('category'); }} className="mt-8 text-sm font-bold text-slate-400 hover:text-red-400 uppercase tracking-widest">CANCELAR</button>
+                            </div>
+                        </div>
+                    );
+                }
+
+                if (gameState === 'countdown') {
+                    return (
+                        <div key={countdown} className="anim-countdown-pop text-[8rem] sm:text-[12rem] md:text-[15rem] font-display font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-cyan-300 drop-shadow-[0_0_40px_rgba(0,255,255,0.8)] z-50">
+                            {countdown}
+                        </div>
+                    );
+                }
+
+                if (gameState === 'playing') {
+                    const currentQ = gameQuestions[currentQIndex];
+                    return (
+                        <div key={`q-${currentQIndex}`} className="flex flex-col items-center w-full max-w-4xl z-10 relative px-2 anim-slide-up">
+                            <div className="flex justify-between w-full mb-4 gap-2">
+                                <div className={`backdrop-blur-xl bg-slate-900/60 border border-slate-700 rounded-2xl flex-1 px-4 py-2 flex flex-col items-center transition-all ${currentPlayer===1 ? 'ring-2 ring-cyan-400 scale-105 shadow-[0_0_20px_rgba(0,255,255,0.3)]' : 'opacity-60'}`}>
+                                    <span className="text-[10px] font-bold text-cyan-400 uppercase">JUGADOR 1</span>
+                                    <span className="text-xl sm:text-3xl font-display font-black text-white">{scores[1]}</span>
+                                </div>
+                                {numPlayers === 2 && (
+                                    <div className={`backdrop-blur-xl bg-slate-900/60 border border-slate-700 rounded-2xl flex-1 px-4 py-2 flex flex-col items-center transition-all ${currentPlayer===2 ? 'ring-2 ring-pink-500 scale-105 shadow-[0_0_20px_rgba(236,72,153,0.3)]' : 'opacity-60'}`}>
+                                        <span className="text-[10px] font-bold text-pink-400 uppercase">JUGADOR 2</span>
+                                        <span className="text-xl sm:text-3xl font-display font-black text-white">{scores[2]}</span>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className={`question-panel anim-dynamic-float p-6 sm:p-10 w-full mb-8 relative ${timeUpAnim ? 'time-up-glitch anim-glitch' : ''}`}>
+                                <div className="flex justify-between items-center mb-6">
+                                    <span className="bg-slate-800/80 border border-slate-600 text-slate-300 px-3 py-1 rounded-full text-xs font-bold uppercase">PREGUNTA {currentQIndex+1} / {QUESTIONS_PER_GAME}</span>
+                                    <div className={`flex items-center gap-2 font-display text-xl font-bold ${timeLeft < 30 ? 'text-red-500 animate-pulse' : 'text-white'}`}>
+                                        <Icons.Clock size={24} className={timeLeft < 30 ? 'text-red-500' : 'text-cyan-400'} /> {timeUpAnim ? "0" : Math.ceil(timeLeft)}
+                                    </div>
+                                </div>
+                                <h2 className="text-2xl sm:text-4xl font-bold text-center mb-8 leading-snug">{timeUpAnim ? "¡TIEMPO AGOTADO!" : currentQ.q}</h2>
+                                <div className="h-2 bg-slate-800 rounded-full overflow-hidden w-full"><div className="h-full bg-gradient-to-r from-green-400 via-yellow-400 to-red-500" style={{width: `${timeLeft}%`, transition: 'width 0.1s linear'}}></div></div>
+                            </div>
+
+                            <div className="grid gap-3 w-full">
+                                {currentQ.opts.map((opt, idx) => {
+                                    let status = "";
+                                    if (selectedOption !== null) {
+                                        if (idx === currentQ.a) status = "correct-epic";
+                                        else if (idx === selectedOption) status = "wrong-epic";
+                                        else status = "opacity-40 grayscale";
+                                    } else if (timeUpAnim && idx === currentQ.a) status = "highlight-epic-reveal";
+
+                                    return (
+                                        <button key={idx} onClick={() => handleAnswer(idx)} disabled={selectedOption !== null || timeUpAnim} className={`btn-option-neon p-4 sm:p-6 text-left flex items-center gap-4 ${status}`}>
+                                            <div className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-black bg-slate-800/80 border-2 border-slate-500 text-slate-300">{idx+1}</div>
+                                            <span className="font-bold text-slate-100">{opt}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    );
+                }
+
+                if (gameState === 'result') {
+                    const winner = numPlayers === 2 ? (scores[1] > scores[2] ? 1 : scores[2] > scores[1] ? 2 : 0) : 1;
+                    return (
+                        <div className="flex flex-col items-center w-full z-10 relative px-4 anim-slide-up">
+                            <div className="sunburst-win"></div>
+                            <div className="question-panel border-t-[#FF0080] p-10 w-full max-w-3xl text-center mt-12">
+                                <h2 className="text-4xl sm:text-6xl font-display font-black mb-4 text-transparent bg-clip-text text-rainbow uppercase">
+                                    {numPlayers === 1 ? "¡PARTIDA COMPLETADA!" : (winner === 0 ? "¡EMPATE ÉPICO!" : `¡GANA JUGADOR ${winner}!`)}
+                                </h2>
+                                <div className="flex justify-center gap-8 my-10">
+                                    <div className="p-6 rounded-3xl bg-slate-800/60 border-2 border-cyan-400">
+                                        <span className="text-xs font-bold text-cyan-400 uppercase">J1</span>
+                                        <span className="block text-5xl font-display font-black text-white">{scores[1]}</span>
+                                    </div>
+                                    {numPlayers === 2 && (
+                                        <div className="p-6 rounded-3xl bg-slate-800/60 border-2 border-pink-400">
+                                            <span className="text-xs font-bold text-pink-400 uppercase">J2</span>
+                                            <span className="block text-5xl font-display font-black text-white">{scores[2]}</span>
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="grid gap-4 max-w-sm mx-auto">
+                                    <button onClick={() => startGame(numPlayers, category)} className="btn-rainbow text-xl py-4">JUGAR OTRA VEZ</button>
+                                    <button onClick={() => { playSound('click'); setGameState('menu'); }} className="btn-option-neon p-4">VOLVER AL MENÚ</button>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                }
+                return null;
+            };
+
+            return (
+                <div className="min-h-screen relative overflow-hidden font-sans text-slate-100" onClick={startMusic}>
+                    <audio id="sfx-bgMusic" src={AUDIO_URLS.bgMusic} preload="auto" loop></audio>
+                    <div className="bg-cosmic-burst"></div>
+                    <div className="particles-container"></div>
+                    <div className="screen-shine-sweep"></div>
+                    <div className="glowing-orbs"></div>
+                    {wrongFlash && gameState === 'playing' && <div className="wrong-screen-flash"></div>}
+                    {showConfetti && gameState === 'playing' && <div className="correct-screen-flash"></div>}
+                    {timeUpAnim && gameState === 'playing' && <div className="time-up-overlay"></div>}
+                    {showConfetti && <Confetti amount={gameState === 'result' ? 200 : 50} />}
+                    {!isLoading && gameState !== 'selection_popup' && gameState !== 'countdown' && gameState !== 'register' && (
+                        <div className="fixed top-4 right-4 z-[99999] flex gap-3">
+                            <button onClick={toggleMute} className="btn-control-fixed">
+                                {isMuted ? <Icons.VolumeX size={24} /> : <Icons.Volume2 size={24} />}
+                            </button>
+                            {gameState !== 'menu' && <button onClick={() => { playSound('click'); setGameState('menu'); }} className="btn-control-fixed"><Icons.Home size={24} /></button>}
+                        </div>
+                    )}
+                    <div className={`relative w-full min-h-screen flex flex-col items-center justify-center p-4 text-center ${shake ? 'anim-shake-hard' : ''}`}>
+                        {renderView()}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<React.StrictMode><App /></React.StrictMode>);
+    </script>
+</body>
+</html>
